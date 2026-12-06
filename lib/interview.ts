@@ -1,4 +1,5 @@
 // Tipos de la entrevista (se usan en el servidor y en el navegador).
+import type { PersonalityId, VoiceKind } from "@/lib/interviewers";
 
 export const QUESTION_TYPES = {
   apertura: "Apertura",
@@ -23,6 +24,8 @@ export type InterviewPlan = {
   nivel: string;
   oferta: string | null;
   entrevistador: string; // Nombre del entrevistador virtual
+  voz?: VoiceKind; // Falta en las entrevistas antiguas
+  personalidad?: PersonalityId; // Falta en las entrevistas antiguas (= profesional)
   saludo: string;
   resumen_candidato: string;
   fortalezas: string[];
@@ -67,6 +70,14 @@ export const VERDICTS = {
 
 export type Verdict = keyof typeof VERDICTS;
 
+export const COMPETENCIES = {
+  comunicacion: "Comunicación y claridad",
+  conocimiento: "Conocimiento técnico del puesto",
+  ejemplos: "Ejemplos concretos y resultados",
+  ajuste: "Ajuste al puesto y motivación",
+  seguridad: "Seguridad y manejo de la presión",
+} as const;
+
 export type Competency = { nombre: string; puntaje: number; comentario: string };
 export type Improvement = { area: string; consejo: string };
 export type QuestionFeedback = {
@@ -98,3 +109,9 @@ export type TurnResponse = {
   totalQuestions: number;
   done: boolean;
 };
+
+/** Quita el saludo inicial de una pregunta ("Hola Marta, cuéntame…" -> "Cuéntame…"). */
+export function withoutGreeting(question: string) {
+  const rest = question.replace(/^[¡\s]*(?:hola|buen[oa]s\s+(?:d[ií]as|tardes|noches))\b(?:,\s*\p{L}+\s*[!,.]+|[^.,!?¿]{0,25}[.,!]+)?\s*/iu, "");
+  return rest.length < 10 ? question : rest.charAt(0).toUpperCase() + rest.slice(1);
+}

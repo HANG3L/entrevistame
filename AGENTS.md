@@ -1,4 +1,4 @@
-<!-- BEGIN:nextjs-agent-rules -->
+q<!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
 

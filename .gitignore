@@ -39,3 +39,20 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# servidor de la VM
+/vm/token.txt
+/vm/venv/
+/vm/venv-voz/
+/vm/venv-video/
+/vm/modelos-video/
+/vm/voces/
+/vm/voces.conf
+/vm/muestras/
+/vm/referencias/
+/vm/avatares/
+/vm/.licencia-xtts
+__pycache__/
+
+# se copia con npm install (scripts/copy-mediapipe.mjs)
+/public/mediapipe/wasm/

@@ -1,18 +1,19 @@
 import { NextResponse } from "next/server";
-import { GeminiError, generateJson } from "@/lib/gemini";
-import { QUESTION_TYPES, type Competency, type Improvement, type InterviewRow, type QuestionFeedback, type Turn, type Verdict } from "@/lib/interview";
-import { FEEDBACK_SCHEMA, FEEDBACK_SYSTEM, feedbackPrompt } from "@/lib/prompts";
+import { AiError, generateJson } from "@/lib/ai";
+import { COMPETENCIES, QUESTION_TYPES, type Competency, type Improvement, type InterviewRow, type QuestionFeedback, type Turn, type Verdict } from "@/lib/interview";
+import { interviewerPersonality } from "@/lib/interviewers";
+import { FEEDBACK_SYSTEM, feedbackPrompt, feedbackSchema } from "@/lib/prompts";
 import { createClient } from "@/lib/supabase/server";
 import { groupByQuestion } from "@/lib/transcript";
 
-// El modelo completo tarda ~20 s en evaluar toda la entrevista.
-export const maxDuration = 60;
+// Evaluar toda la entrevista tarda ~45 s con 4 preguntas y más con 8 (300 s es el máximo de Vercel Hobby).
+export const maxDuration = 300;
 
 type FeedbackFromAI = {
   puntaje_general: number;
   veredicto: Verdict;
   resumen: string;
-  competencias: Competency[];
+  competencias: Partial<Record<keyof typeof COMPETENCIES, Omit<Competency, "nombre">>>;
   fortalezas: string[];
   mejoras: Improvement[];
   por_pregunta: QuestionFeedback[];
@@ -64,6 +65,11 @@ export async function POST(request: Request) {
         puesto: plan.puesto,
         nivel: plan.nivel,
         resumenCandidato: plan.resumen_candidato,
+        entrevistador: {
+          nombre: plan.entrevistador,
+          personalidad: interviewerPersonality(plan).label,
+          estilo: interviewerPersonality(plan).style,
+        },
         bloques: blocks.map(({ question, turns }) => ({
           id: question.id,
           tipo: QUESTION_TYPES[question.tipo] ?? question.tipo,
@@ -73,11 +79,11 @@ export async function POST(request: Request) {
           dialogo: turns.map((t) => ({ role: t.role, content: t.content })),
         })),
       }),
-      { system: FEEDBACK_SYSTEM, schema: FEEDBACK_SCHEMA, temperature: 0.4 },
+      { system: FEEDBACK_SYSTEM, schema: feedbackSchema(blocks.length), temperature: 0.4 },
     );
   } catch (e) {
-    if (!(e instanceof GeminiError)) console.error("Error preparando el feedback:", e);
-    return errorJson(e instanceof GeminiError ? e.userMessage : "No se pudo generar el feedback.", 502);
+    if (!(e instanceof AiError)) console.error("Error preparando el feedback:", e);
+    return errorJson(e instanceof AiError ? e.userMessage : "No se pudo generar el feedback.", 502);
   }
 
   const score = clamp(ai.puntaje_general, 0, 100);
@@ -90,7 +96,10 @@ export async function POST(request: Request) {
       overall_score: score,
       verdict,
       summary: ai.resumen,
-      competencies: (ai.competencias ?? []).map((c) => ({ ...c, puntaje: clamp(c.puntaje, 1, 10) })),
+      competencies: Object.entries(COMPETENCIES).flatMap(([key, nombre]) => {
+        const c = ai.competencias?.[key as keyof typeof COMPETENCIES];
+        return c ? [{ nombre, puntaje: clamp(c.puntaje, 1, 10), comentario: c.comentario }] : [];
+      }),
       strengths: ai.fortalezas ?? [],
       improvements: ai.mejoras ?? [],
       per_question: (ai.por_pregunta ?? [])

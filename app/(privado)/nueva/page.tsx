@@ -5,7 +5,7 @@ import { btnPrimary, eyebrow, pageTitle } from "@/lib/ui";
 import { NewInterviewForm } from "./NewInterviewForm";
 
 // Preparar el plan con IA tarda ~20 s (aplica a la Server Action de esta página).
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 export default function NuevaPage(props: PageProps<"/nueva">) {
   return (
