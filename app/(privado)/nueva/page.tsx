@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { LENGTHS } from "@/lib/interview";
+import { LEVELS } from "@/lib/levels";
+import { getInterview } from "@/lib/interview-data";
 import { getProfile } from "@/lib/profile";
 import { btnPrimary, eyebrow, pageTitle } from "@/lib/ui";
 import { NewInterviewForm } from "./NewInterviewForm";
@@ -25,7 +28,9 @@ export default function NuevaPage(props: PageProps<"/nueva">) {
 }
 
 async function FormLoader({ searchParams }: { searchParams: PageProps<"/nueva">["searchParams"] }) {
-  const [{ profile }, { puesto }] = await Promise.all([getProfile(), searchParams]);
+  const [{ profile }, { puesto, de }] = await Promise.all([getProfile(), searchParams]);
+  // "Practicar otra vez": se rellena con la entrevista anterior (RLS: solo las propias).
+  const previous = typeof de === "string" ? await getInterview(de) : null;
 
   if (!profile?.cv_text) {
     return (
@@ -42,5 +47,19 @@ async function FormLoader({ searchParams }: { searchParams: PageProps<"/nueva">[
     );
   }
 
-  return <NewInterviewForm level={profile.level} puesto={typeof puesto === "string" ? puesto.slice(0, 120) : ""} />;
+  const initial = previous?.plan
+    ? {
+        puesto: previous.plan.puesto,
+        oferta: previous.plan.oferta ?? "",
+        level: LEVELS.find((l) => l.value === previous.level)?.value ?? profile.level,
+        length: LENGTHS.find((l) => l.questions === previous.plan?.preguntas.length)?.value ?? "normal",
+      }
+    : {
+        puesto: typeof puesto === "string" ? puesto.slice(0, 120) : "",
+        oferta: "",
+        level: profile.level,
+        length: "normal" as const,
+      };
+
+  return <NewInterviewForm key={previous?.id ?? "nueva"} initial={initial} />;
 }
