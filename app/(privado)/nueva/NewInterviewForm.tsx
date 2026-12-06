@@ -2,14 +2,17 @@
 
 import { useActionState } from "react";
 import { FullScreenLoader } from "@/components/FullScreenLoader";
-import { LENGTHS } from "@/lib/interview";
+import { LENGTHS, type InterviewLength } from "@/lib/interview";
 import { LEVELS, type Level } from "@/lib/levels";
 import { btnPrimary, input, optionCard } from "@/lib/ui";
 import { createInterview, type NewInterviewState } from "./actions";
 
 const IDEAS = ["Pasante de marketing digital", "Desarrollador Frontend Jr", "Asistente contable", "Atención al cliente"];
 
-export function NewInterviewForm({ level, puesto }: { level: Level | null; puesto: string }) {
+export type NewInterviewInitial = { puesto: string; oferta: string; level: Level | null; length: InterviewLength };
+
+export function NewInterviewForm({ initial }: { initial: NewInterviewInitial }) {
+  const { level, puesto } = initial;
   const [state, formAction, pending] = useActionState<NewInterviewState, FormData>(createInterview, {});
 
   return (
@@ -46,6 +49,7 @@ export function NewInterviewForm({ level, puesto }: { level: Level | null; puest
         </span>
         <textarea
           name="oferta"
+          defaultValue={initial.oferta}
           rows={5}
           maxLength={6000}
           placeholder="Pega aquí la publicación de LinkedIn, Computrabajo o donde la viste. Con ella las preguntas se parecen más a las reales."
@@ -71,7 +75,7 @@ export function NewInterviewForm({ level, puesto }: { level: Level | null; puest
         <div className="grid gap-3 sm:grid-cols-3">
           {LENGTHS.map((l) => (
             <label key={l.value} className={optionCard}>
-              <input type="radio" name="length" value={l.value} defaultChecked={l.value === "normal"} className="sr-only" />
+              <input type="radio" name="length" value={l.value} defaultChecked={l.value === initial.length} className="sr-only" />
               <span className="flex items-baseline justify-between">
                 <span className="font-semibold">{l.label}</span>
                 <span className="font-mono text-xs text-muted">{l.hint}</span>

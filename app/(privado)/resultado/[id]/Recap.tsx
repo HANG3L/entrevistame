@@ -433,7 +433,7 @@ export function Recap({ data }: { data: RecapData }) {
                   Ver el reporte completo
                 </button>
                 <Link
-                  href={`/nueva?puesto=${encodeURIComponent(data.puesto)}`}
+                  href={`/nueva?de=${data.interviewId}`}
                   className="rounded-full border-2 border-[#17140f] bg-[#c8f135] py-3 text-center font-semibold text-[#17140f]"
                 >
                   Practicar otra vez

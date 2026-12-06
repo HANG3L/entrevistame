@@ -309,7 +309,7 @@ function Report({
                   ))}
                 </ol>
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <Link href={`/nueva?puesto=${encodeURIComponent(plan.puesto)}`} className={`${btnPrimary} border-[#17140f]`}>
+                  <Link href={`/nueva?de=${interview.id}`} className={`${btnPrimary} border-[#17140f]`}>
                     Practicar otra vez este puesto
                   </Link>
                   <Link href="/dashboard" className={`${btnSecondary} border-[#f4efe5]/30 hover:border-[#f4efe5]`}>
