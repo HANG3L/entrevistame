@@ -1,5 +1,6 @@
 import "server-only";
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { AiError, type JsonOptions } from "@/lib/ai-error";
 
 const unique = (list: string[]) => list.filter((m, i, all) => all.indexOf(m) === i);
 
@@ -28,29 +29,12 @@ export function getGemini() {
   return client;
 }
 
-export class GeminiError extends Error {
-  constructor(
-    message: string,
-    public readonly userMessage: string,
-  ) {
-    super(message);
-  }
-}
-
 function statusOf(e: unknown) {
   return typeof e === "object" && e && "status" in e ? Number((e as { status: unknown }).status) : 0;
 }
 
-type JsonOptions = {
-  system?: string;
-  schema?: unknown;
-  temperature?: number;
-  /** Usa los modelos rápidos con razonamiento mínimo (para la conversación en vivo). */
-  fast?: boolean;
-};
-
 // Pide a Gemini una respuesta en JSON y la devuelve ya parseada.
-export async function generateJson<T>(prompt: string, opts: JsonOptions = {}): Promise<T> {
+export async function geminiJson<T>(prompt: string, opts: JsonOptions = {}): Promise<T> {
   let lastError: unknown;
 
   for (const model of opts.fast ? FAST_MODELS : MODELS) {
@@ -81,7 +65,7 @@ export async function generateJson<T>(prompt: string, opts: JsonOptions = {}): P
 
   console.error("Error de Gemini:", lastError);
   const status = statusOf(lastError);
-  throw new GeminiError(
+  throw new AiError(
     String(lastError),
     status === 429
       ? "Llegaste al límite gratuito de la IA. Espera un minuto y vuelve a intentar."

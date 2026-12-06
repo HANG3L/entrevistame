@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export type ProfileState = { ok?: boolean; error?: string; message?: string };
 
-const MAX_CV_BYTES = 5 * 1024 * 1024;
+const MAX_CV_BYTES = 4 * 1024 * 1024; // Vercel no acepta peticiones de más de 4.5 MB
 const MAX_CV_CHARS = 20_000; // suficiente para cualquier CV y cuida los tokens de la IA
 const MIN_CV_CHARS = 200;
 
@@ -40,7 +40,7 @@ export async function saveProfile(_prev: ProfileState, formData: FormData): Prom
 
   const file = formData.get("cv");
   if (file instanceof File && file.size > 0) {
-    if (file.size > MAX_CV_BYTES) return { error: "El PDF pesa más de 5 MB." };
+    if (file.size > MAX_CV_BYTES) return { error: "El PDF pesa más de 4 MB." };
 
     const bytes = new Uint8Array(await file.arrayBuffer());
     const isPdf = new TextDecoder().decode(bytes.subarray(0, 5)) === "%PDF-";

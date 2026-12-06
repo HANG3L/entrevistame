@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { QUESTION_TYPES, type QuestionType } from "@/lib/interview";
 import { getInterview } from "@/lib/interview-data";
+import { isVmConfigured } from "@/lib/vm";
 import { btnPrimary, btnText, card, eyebrow, pageTitle } from "@/lib/ui";
 
 export default function EntrevistaPage(props: PageProps<"/entrevista/[id]">) {
@@ -66,7 +67,7 @@ async function Briefing({ params }: { params: PageProps<"/entrevista/[id]">["par
           <h2 className="text-2xl font-extrabold">Antes de entrar</h2>
           <ul className="flex flex-col gap-2 text-sm">
             <li>🎧 Busca un lugar tranquilo; con audífonos va mejor.</li>
-            <li>🌐 Usa Chrome o Edge y permite el micrófono.</li>
+            <li>🌐 {isVmConfigured ? "Permite el micrófono cuando el navegador lo pida." : "Usa Chrome o Edge y permite el micrófono."}</li>
             <li>💬 Responde como si fuera real: te puede repreguntar.</li>
             <li>⏸️ Si sales, tu avance se guarda.</li>
           </ul>

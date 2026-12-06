@@ -77,7 +77,7 @@ export function GenerateFeedback({ interviewId }: { interviewId: string }) {
       </div>
       <p className="font-display text-2xl font-extrabold">Revisando tu entrevista…</p>
       <p className="text-muted">{MESSAGES[step]}</p>
-      <p className="font-mono text-xs text-muted">Suele tardar entre 15 y 30 segundos.</p>
+      <p className="font-mono text-xs text-muted">Puede tardar alrededor de un minuto.</p>
     </div>
   );
 }

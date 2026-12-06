@@ -1,0 +1,2 @@
+# Estos archivos corren en Linux: con saltos de línea de Windows fallan.
+vm/** text eol=lf

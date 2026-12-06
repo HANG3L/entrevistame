@@ -1,4 +1,5 @@
 import "server-only";
+import { parseBody } from "@/lib/body";
 import type { FeedbackRow, InterviewRow, Turn } from "@/lib/interview";
 import { createClient } from "@/lib/supabase/server";
 
@@ -40,6 +41,18 @@ export async function getTurns(interviewId: string) {
     .order("position")
     .returns<Turn[]>();
   return data ?? [];
+}
+
+/** Aparte de getInterview: si falta la migración 004, el resto de la app sigue funcionando. */
+export async function getBodyLanguage(interviewId: string) {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("interviews")
+    .select("body_language")
+    .eq("id", interviewId)
+    .maybeSingle<{ body_language: unknown }>();
+  if (error) console.error("Lenguaje corporal (¿ejecutaste la migración 004?):", error.message);
+  return parseBody(data?.body_language);
 }
 
 export async function getFeedback(interviewId: string) {

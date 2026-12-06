@@ -20,6 +20,7 @@ create table if not exists public.interviews (
   plan jsonb,
   status text not null default 'pendiente'
     check (status in ('pendiente', 'en_curso', 'terminada')),
+  body_language jsonb, -- tiempos en ms (lib/body.ts); nunca video
   created_at timestamptz not null default now()
 );
 

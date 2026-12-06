@@ -81,7 +81,7 @@ export function ProfileForm({ fullName, level, cvText, updatedAt }: Props) {
           <span className="font-semibold">
             {fileName ?? (cvText ? "Subir otro CV para reemplazarlo" : "Haz clic para elegir tu CV")}
           </span>
-          <span className="text-sm text-muted">PDF con texto (no escaneado), máximo 5 MB</span>
+          <span className="text-sm text-muted">PDF con texto (no escaneado), máximo 4 MB</span>
         </label>
       </div>
 

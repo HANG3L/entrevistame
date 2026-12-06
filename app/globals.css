@@ -141,3 +141,23 @@
   background-image: radial-gradient(color-mix(in oklab, var(--ink) 14%, transparent) 1px, transparent 1px);
   background-size: 18px 18px;
 }
+
+/* Barra de carga indeterminada (FullScreenLoader). */
+@keyframes loader-slide {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+/* Recap del resultado (Recap.tsx). */
+@keyframes recap-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes recap-bar {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes recap-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

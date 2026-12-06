@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { FullScreenLoader } from "@/components/FullScreenLoader";
 import { LENGTHS } from "@/lib/interview";
 import { LEVELS, type Level } from "@/lib/levels";
 import { btnPrimary, input, optionCard } from "@/lib/ui";
@@ -13,6 +14,13 @@ export function NewInterviewForm({ level, puesto }: { level: Level | null; puest
 
   return (
     <form action={formAction} className="flex max-w-2xl flex-col gap-8">
+      {pending && (
+        <FullScreenLoader
+          title="Preparando tu entrevista"
+          steps={["Leyendo tu CV", "Analizando el puesto", "Escribiendo tus preguntas", "Eligiendo a tu entrevistador"]}
+          stepSeconds={8}
+        />
+      )}
       <label className="flex flex-col gap-2">
         <span className="font-semibold">¿A qué puesto aplicas?</span>
         <input
@@ -78,7 +86,6 @@ export function NewInterviewForm({ level, puesto }: { level: Level | null; puest
         <button type="submit" disabled={pending} className={`${btnPrimary} py-3 text-base`}>
           {pending ? "La IA está leyendo tu CV…" : "Preparar mi entrevista →"}
         </button>
-        {pending && <p className="text-sm text-muted">Tarda unos 20 segundos.</p>}
         {state.error && <p className="text-sm text-bad">{state.error}</p>}
       </div>
     </form>
