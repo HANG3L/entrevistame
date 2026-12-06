@@ -364,13 +364,13 @@ export function Recap({ data }: { data: RecapData }) {
 
       {open && (
         <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/85 backdrop-blur-md sm:p-6"
+          className="fixed inset-0 z-[70]"
           role="dialog"
           aria-modal="true"
           aria-label="Recap de tu entrevista"
         >
           <div
-            className="relative flex h-full w-full max-w-md select-none flex-col overflow-hidden transition-colors duration-500 sm:h-[min(100%,52rem)] sm:rounded-[2rem]"
+            className="relative flex h-dvh w-full select-none flex-col overflow-hidden transition-colors duration-500"
             style={{ background: theme.bg, color: theme.fg }}
           >
             {/* Puntitos de fondo */}
@@ -380,7 +380,7 @@ export function Recap({ data }: { data: RecapData }) {
             />
 
             {/* Barras de progreso */}
-            <div className="relative z-10 flex gap-1.5 px-4 pt-4">
+            <div className="relative z-10 flex gap-1.5 px-4 pt-4 sm:px-8 sm:pt-6">
               {slides.map((_, i) => (
                 <div key={i} className="h-1 flex-1 overflow-hidden rounded-full" style={{ background: `${theme.muted}` }}>
                   {(i < index || (i === index && index === last)) && <div className="h-full w-full" style={{ background: theme.fg }} />}
@@ -396,7 +396,7 @@ export function Recap({ data }: { data: RecapData }) {
               ))}
             </div>
 
-            <div className="relative z-10 flex items-center justify-between px-4 pt-3">
+            <div className="relative z-10 flex items-center justify-between px-4 pt-3 sm:px-8">
               <span className="font-mono text-xs" style={{ color: theme.muted }}>
                 entrevista<b>me</b> · recap
               </span>
@@ -407,7 +407,7 @@ export function Recap({ data }: { data: RecapData }) {
 
             {/* Contenido: tocar a la izquierda regresa, a la derecha avanza; mantener presionado pausa. */}
             <div
-              className="relative z-10 flex flex-1 cursor-pointer flex-col justify-center overflow-y-auto px-7 pb-6"
+              className="relative z-10 flex flex-1 cursor-pointer flex-col justify-center overflow-y-auto px-7 pb-6 sm:px-10"
               onPointerDown={() => {
                 pressedAt.current = Date.now();
                 setPaused(true);
@@ -421,11 +421,14 @@ export function Recap({ data }: { data: RecapData }) {
               }}
               onPointerLeave={() => setPaused(false)}
             >
-              <div key={index}>{slides[index].content}</div>
+              {/* En pantallas grandes el contenido se agranda en vez de quedarse chiquito en medio. */}
+              <div key={index} className="mx-auto w-full max-w-md sm:[zoom:1.2] lg:[zoom:1.4]">
+                {slides[index].content}
+              </div>
             </div>
 
             {index === last && (
-              <div className="relative z-10 flex flex-col gap-2 px-7 pb-7">
+              <div className="relative z-10 mx-auto flex w-full max-w-md flex-col gap-2 px-7 pb-7 sm:pb-10">
                 <button onClick={close} className="rounded-full bg-[#17140f] py-3 font-semibold text-[#f4efe5] transition hover:opacity-90">
                   Ver el reporte completo
                 </button>
